@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ec" />
+    <meta
+      name="description"
+      content="Explore the recorded fingerprints of an AI coding agent solving 18 Starlette tasks with and without a six-rule Markdown file."
+    />
+    <title>MD EVAL</title>
+    <meta property="og:title" content="The shape of a fix · MD Eval" />
+    <meta
+      property="og:description"
+      content="Replay the same coding task with six written rules and with an empty file. Explore all 36 recorded pairs."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="preview.png" />
+    <meta
+      property="og:image:alt"
+      content="Two event rings trace the same HTTP disconnect task. The guided run completed 21 events, and the baseline completed 42."
+    />
+    <link rel="stylesheet" href="style.css?v=d3dc1a97e267" />
+    <script defer src="data.js?v=2c10515309be"></script>
+    <script defer src="replay-index.js?v=07379c4f0ceb"></script>
+    <script defer src="terminal-replay.js?v=409381bf2cb5"></script>
+    <script defer src="explorer.js?v=f54376b761d5"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="#top"
+        ><span class="brand-mark" aria-hidden="true"></span>MD Eval</a
+      >
+      <nav aria-label="Primary">
+        <a href="#md-instructions">MD instructions</a
+        ><a href="https://github.com/wade-design/md-eval"
+          >Source <span aria-hidden="true">↗</span></a
+        >
+        <a id="significance-link" href="https://github.com/wade-design/md-eval/blob/main/runs/product-a/product-a-a3243504c5dc4761b5ee6842d2b9dc/REPORT.md#complete-task-inference">Statistical significance <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="study-overview" aria-label="Experiment overview and results">
+        <div class="study-description">
+          <h1 class="study-question" id="study-question">Does your AGENTS.md or SKILL.md really do anything?</h1>
+          <p class="study-purpose">
+            We tested whether a short Markdown instruction file could help an
+            AI coding agent complete real coding tasks faster and use fewer
+            tokens:
+          </p>
+          <ul class="study-facts">
+            <li>
+              <strong>gpt-5.6-sol, high reasoning</strong>
+              <span>Sandboxed environment</span>
+            </li>
+            <li>
+              <strong>18 coding tasks</strong>
+              <span>From real <a href="https://starlette.dev/">Starlette</a> pull requests</span>
+            </li>
+            <li>
+              <strong>72 attempts</strong>
+              <span>Each task twice with the MD, twice without</span>
+            </li>
+            <li>
+              <strong>Fresh session every time</strong>
+              <span>No history or code carried over</span>
+            </li>
+          </ul>
+        </div>
+        <div class="results-explorer">
+          <div class="experiment-picker">
+            <div class="picker-row">
+              <label class="field"
+                >Explore a task
+                <select id="task" aria-controls="task-intro all-results selected-results replay"></select
+              ></label>
+            </div>
+            <div class="task-intro" id="task-intro" hidden>
+              <h2 id="replay-title" aria-live="polite">Cross-origin requests</h2>
+              <p class="replay-brief" id="replay-brief"></p>
+              <details class="replay-prompt" id="replay-prompt">
+                <summary>The prompt given to both agents</summary>
+                <pre id="replay-original-prompt"></pre>
+              </details>
+            </div>
+          </div>
+          <div class="overview-results" id="all-results">
+            <div class="all-results-heading">
+              <h2 id="summary-title">Results from all 72 attempts across 18 tasks.</h2>
+              <a class="text-link" id="report-link" href="https://github.com/wade-design/md-eval/blob/main/runs/product-a/product-a-a3243504c5dc4761b5ee6842d2b9dc/REPORT.md">Read the report ↗</a>
+            </div>
+            <table class="summary-table" aria-labelledby="summary-title">
+              <thead>
+                <tr><td></td><th scope="col" class="condition-md"><span class="condition-label"><span class="condition-dot" aria-hidden="true"></span>MD</span></th><th scope="col" class="condition-no-md"><span class="condition-label"><span class="condition-dot" aria-hidden="true"></span>No MD</span></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Attempts passed</th>
+                  <td><div class="summary-value"><strong id="summary-md-passed">32/36</strong></div></td>
+                  <td><div class="summary-value"><strong id="summary-no-md-passed">29/36</strong></div></td>
+                </tr>
+                <tr>
+                  <th scope="row" title="Total across 26 attempts on the 13 qualifying tasks">Total time</th>
+                  <td><div class="summary-value"><strong id="summary-md-time">1h 58m 53s</strong> <span class="summary-change" title="Geometric mean of within-task time reductions across 13 qualifying tasks">(<span id="summary-wall">46.4%</span> less)</span></div></td>
+                  <td><div class="summary-value"><strong id="summary-no-md-time">3h 33m 14s</strong></div></td>
+                </tr>
+                <tr>
+                  <th scope="row" title="Total across 26 attempts on the 13 qualifying tasks">Total tokens</th>
+                  <td><div class="summary-value"><strong id="summary-md-tokens">899,024</strong> <span class="summary-change" title="Geometric mean of within-task token reductions across 13 qualifying tasks">(<span id="summary-token">35.3%</span> fewer)</span></div></td>
+                  <td><div class="summary-value"><strong id="summary-no-md-tokens">1,349,519</strong></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="selected-results" hidden>
+            <div class="comparison" id="pair-table"></div>
+            <p class="results-footnote" id="results-inclusion-note" role="note"></p>
+            <p class="attempt-records">
+              Attempt records:
+              <a id="run-1-records" href="replays/cors-origin-run-1-attempts.json" target="_blank" rel="noopener">Run 1 ↗</a>
+              <span aria-hidden="true">·</span>
+              <a id="run-2-records" href="replays/cors-origin-run-2-attempts.json" target="_blank" rel="noopener">Run 2 ↗</a>
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="task-replay" id="replay" aria-label="Recorded work" hidden>
+        <div id="terminal-replay" data-state="idle">
+          <div class="replay-toolbar">
+            <h3 id="replay-run-title" aria-live="polite">Replay · Run 1</h3>
+            <div class="replay-controls" role="group" aria-label="Recording playback">
+              <button type="button" class="replay-play" id="terminal-play">Play</button>
+              <button type="button" id="terminal-next">Step <span aria-hidden="true">→</span></button>
+              <button type="button" class="text-link" id="terminal-reset" hidden>Start over</button>
+            </div>
+          </div>
+          <p class="replay-progress" id="terminal-progress" hidden>Ready to replay</p>
+          <div class="terminal-pair">
+            <section class="terminal terminal-md" aria-labelledby="terminal-md-title" data-arm="candidate">
+              <header class="terminal-header"><h4 id="terminal-md-title"><span class="terminal-dot" aria-hidden="true"></span>MD</h4><span class="terminal-phase">Ready</span></header>
+              <div class="terminal-meta"></div>
+              <div class="terminal-views" role="group" aria-label="MD recording view"><button type="button" data-view="log" aria-pressed="true">Terminal</button><button type="button" data-view="diff" aria-pressed="false">Code changes</button><a class="terminal-source">Original log ↗</a></div>
+              <div class="terminal-log" role="log" aria-label="Recorded MD terminal" aria-live="off" tabindex="0"></div>
+              <div class="terminal-diff" aria-label="Final recorded MD patch" tabindex="0" hidden></div>
+              <footer class="terminal-footer"><span class="terminal-count">No actions replayed</span><span class="terminal-result"></span></footer>
+            </section>
+            <section class="terminal terminal-no-md" aria-labelledby="terminal-no-md-title" data-arm="control">
+              <header class="terminal-header"><h4 id="terminal-no-md-title"><span class="terminal-dot" aria-hidden="true"></span>No MD</h4><span class="terminal-phase">Ready</span></header>
+              <div class="terminal-meta"></div>
+              <div class="terminal-views" role="group" aria-label="No MD recording view"><button type="button" data-view="log" aria-pressed="true">Terminal</button><button type="button" data-view="diff" aria-pressed="false">Code changes</button><a class="terminal-source">Original log ↗</a></div>
+              <div class="terminal-log" role="log" aria-label="Recorded No MD terminal" aria-live="off" tabindex="0"></div>
+              <div class="terminal-diff" aria-label="Final recorded No MD patch" tabindex="0" hidden></div>
+              <footer class="terminal-footer"><span class="terminal-count">No actions replayed</span><span class="terminal-result"></span></footer>
+            </section>
+          </div>
+          <p class="replay-caption">These are recordings played at a readable pace. The displayed times are the original durations. Test results describe the saved code; a timed-out attempt still counts as a timeout even if that code passed the tests.</p>
+          <div class="replay-task-context">
+            <div>
+              <h3>The files they changed</h3>
+              <ul class="replay-files" id="replay-files"></ul>
+            </div>
+          </div>
+          <span class="visually-hidden" id="terminal-announcement" role="status"></span>
+        </div>
+      </section>
+      <section class="md-instructions" id="md-instructions" aria-labelledby="md-instructions-heading">
+        <h2 class="eyebrow" id="md-instructions-heading">MD instructions</h2>
+        <p class="md-instructions-intro">The MD agent received this file. The No MD agent received an empty file.</p>
+        <div class="instructions-file">
+          <div class="instructions-file-bar"><span>CODER.md <small>Markdown</small></span><a href="https://github.com/wade-design/md-eval/blob/main/controls/coder/evidence-bounded-v1.md">Original MD ↗</a></div>
+          <pre><code id="md-instructions-source"></code></pre>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>MD Eval / Starlette</span>
+    </footer>
+    <noscript
+      >Enable JavaScript to explore the event sequences, or read the linked run
+      report for the full results.</noscript
+    >
+  </body>
+</html>

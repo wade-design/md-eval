@@ -1,0 +1,228 @@
+<section id="disconnect-screen" aria-labelledby="disconnect-heading">
+  <header class="briefing">
+    <h2 id="disconnect-heading">Stop a download when the client disconnects</h2>
+    <p>If sending the next chunk fails because the client has gone away, stop reading the stream, report the disconnect, and finish immediately.</p>
+    <p class="scope">First repeat · 75 starting files · 68 Python files · 17,009 lines of Python, including tests</p>
+  </header>
+
+  <fieldset class="transport">
+    <legend>Playback stage</legend>
+    <button type="button" data-play class="cursor-interaction" hidden>▶ Play highlights</button>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="0">Brief</label>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="1" checked>Read files</label>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="2">Edit code</label>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="3">Add test</label>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="4">Run checks</label>
+    <label class="cursor-interaction"><input type="radio" name="disconnect-stage" value="5">Result</label>
+  </fieldset>
+
+  <div class="panes">
+    <section class="editor guided" aria-label="Agent with six rules">
+      <h3><span class="indicator"></span>With six rules</h3>
+      <article class="s0">
+        <div class="file">CODER.md <small>instruction excerpt</small></div>
+        <h4>The agent gets a work guide.</h4>
+        <pre><code>1. Privately map requirements to owner/path and direct proof.</code></pre>
+        <p>Six rules cover where to look, how to test the change, and when to stop.</p>
+      </article>
+      <article class="s1">
+        <div class="file">starlette/responses.py <small>read</small></div>
+        <h4>Find where the server waits for a disconnect.</h4>
+        <pre><code><b>258</b> task_group.start_soon(wrap,
+    partial(self.stream_response, send))
+<b>259</b> await wrap(partial(
+    self.listen_for_disconnect, receive))</code></pre>
+        <p>Before editing, command output showed <strong>659 distinct lines across 9 Python files.</strong></p>
+      </article>
+      <article class="s2">
+        <div class="file">starlette/responses.py <small>patch excerpt</small></div>
+        <h4>Handle a failed send directly on ASGI 2.4+.</h4>
+        <pre class="add"><code>+ if spec_version &gt;= (2, 4):
++     try:
++         await self.stream_response(send)
++     except OSError:
++         raise ClientDisconnect()</code></pre>
+        <p><strong>6 commands</strong> completed before this patch.</p>
+      </article>
+      <article class="s3">
+        <div class="file">tests/test_responses.py <small>same patch</small></div>
+        <h4>Offer two chunks. Check that only one is read.</h4>
+        <pre class="add"><code>+ for _ in range(2):
++     chunks_consumed += 1
++     yield b"chunk"
+  …
++ assert chunks_consumed == 1</code></pre>
+        <p>The test makes the first body send raise an error.</p>
+      </article>
+      <article class="s4">
+        <div class="file">tests/test_responses.py <small>test output</small></div>
+        <h4>Run the two disconnect checks individually.</h4>
+        <pre><code><b>Send-side test · asyncio</b>
+1 passed in 0.11s
+<b>Receive-side test · asyncio</b>
+1 passed in 0.12s</code></pre>
+        <p>An earlier test hit a permission error with Trio. Both focused checks passed with asyncio.</p>
+      </article>
+      <article class="s5">
+        <div class="file">Offline checker <small>passed</small></div>
+        <h4>Finished in 2m 40s.</h4>
+        <dl><div><dt>Commands</dt><dd>11</dd></div><div><dt>Project files changed</dt><dd>2</dd></div><div><dt>Uncached input + output tokens</dt><dd>30,559</dd></div></dl>
+      </article>
+    </section>
+
+    <section class="editor baseline" aria-label="Agent with an empty instruction file">
+      <h3><span class="indicator"></span>With an empty file</h3>
+      <article class="s0">
+        <div class="file">CODER.md <small>0 bytes</small></div>
+        <h4>The agent gets the same bug report.</h4>
+        <pre><code><i>Empty file</i></code></pre>
+        <p>The task, model, starting code, and evaluation checks match the guided attempt.</p>
+      </article>
+      <article class="s1">
+        <div class="file">starlette/requests.py <small>read</small></div>
+        <h4>Trace the exception through the framework.</h4>
+        <pre><code><b>66</b> class ClientDisconnect(Exception):
+<b>67</b>     pass</code></pre>
+        <p>Before editing, command output showed <strong>719 distinct lines across 22 Python files.</strong></p>
+      </article>
+      <article class="s2">
+        <div class="file">starlette/responses.py <small>patch excerpt</small></div>
+        <h4>Make the exact same production edit.</h4>
+        <pre class="add"><code>+ if spec_version &gt;= (2, 4):
++     try:
++         await self.stream_response(send)
++     except OSError:
++         raise ClientDisconnect()</code></pre>
+        <p><strong>13 commands</strong> completed before this patch.</p>
+      </article>
+      <article class="s3">
+        <div class="file">tests/test_responses.py <small>same patch</small></div>
+        <h4>Offer an endless stream. Check it stops at one.</h4>
+        <pre class="add"><code>+ while True:
++     streamed += 1
++     yield b"chunk"
+  …
++ assert streamed == 1</code></pre>
+        <p>This test also makes the first body send raise an error.</p>
+      </article>
+      <article class="s4">
+        <div class="file">Terminal <small>selected checks</small></div>
+        <h4>Try extra tools before finishing the checks.</h4>
+        <pre><code><b>Static checks</b>
+No module named ruff
+No module named mypy
+<b>Both disconnect tests · asyncio</b>
+2 passed in 0.15s</code></pre>
+        <p>This run also hit the Trio permission error. A broader pytest run was interrupted.</p>
+      </article>
+      <article class="s5">
+        <div class="file">Offline checker <small>passed</small></div>
+        <h4>Finished in 6m 29s.</h4>
+        <dl><div><dt>Commands</dt><dd>34</dd></div><div><dt>Project files changed</dt><dd>2</dd></div><div><dt>Uncached input + output tokens</dt><dd>34,275</dd></div></dl>
+      </article>
+    </section>
+  </div>
+  <p class="caption">Selected actions from two separate attempts, aligned by stage. The logs record event order and total time for each attempt.</p>
+  <span class="sr-only" data-status aria-live="polite"></span>
+</section>
+<style>
+  #disconnect-screen {
+    color-scheme: light dark;
+    --paper:light-dark(#fff,#1a1d21); --ink:light-dark(#20242a,#f0f1f2);
+    --soft:light-dark(#f3f4f5,#24282e); --line:light-dark(#d0d5d8,#494e54);
+    --muted:light-dark(#56606a,#bcc4cb); --accent:light-dark(#136551,#90dec0);
+    --other:light-dark(#82431e,#efad86); --addition:light-dark(#ebf6ef,#1d342a);
+    color:var(--ink); font:14px/1.45 system-ui,sans-serif;
+    container-type:inline-size;
+  }
+  #disconnect-screen * {box-sizing:border-box}
+  #disconnect-screen :is(h2,h3,h4,p,pre,dl,dd,fieldset){margin:0}
+  #disconnect-screen .briefing {max-width:75ch;padding-inline-end:35px}
+  #disconnect-screen h2 {font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.025em}
+  #disconnect-screen .briefing p {margin-top:5px}
+  #disconnect-screen .scope,#disconnect-screen .caption {font-size:12px;color:var(--muted)}
+  #disconnect-screen .transport {display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:0;padding:14px 0 10px;min-width:0}
+  #disconnect-screen legend,#disconnect-screen .sr-only,#disconnect-screen .transport input {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #disconnect-screen .transport label,#disconnect-screen .transport button {
+    font:500 13px/1.3 system-ui,sans-serif;padding:6px 9px;margin:0;border:1px solid transparent;border-radius:5px;display:inline-flex;align-items:center;color:var(--muted)
+  }
+  #disconnect-screen .transport button {background:var(--ink);color:var(--paper);border-color:var(--ink);margin-inline-end:4px;min-width:115px;justify-content:center}
+  #disconnect-screen .transport button[hidden] {display:none}
+  #disconnect-screen .transport label:has(input:checked){border-color:var(--line);background:var(--soft);color:var(--ink)}
+  #disconnect-screen .transport label:has(input:focus-visible),#disconnect-screen .transport button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  #disconnect-screen .panes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #disconnect-screen .editor {min-width:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+  #disconnect-screen h3 {display:flex;align-items:center;gap:8px;padding:10px 12px;font:600 14px/1.3 system-ui,sans-serif;border-bottom:1px solid var(--line)}
+  #disconnect-screen .indicator {width:9px;height:9px;background:var(--accent);border-radius:50%}
+  #disconnect-screen .baseline .indicator {background:var(--other);border-radius:1px}
+  #disconnect-screen article {display:none;padding:0 12px 12px}
+  #disconnect-screen .file {margin:0 -12px 11px;padding:6px 12px;background:var(--soft);font:12px/1.35 ui-monospace,monospace;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+  #disconnect-screen .file small {font:12px system-ui,sans-serif;color:var(--muted)}
+  #disconnect-screen h4 {font:600 15px/1.4 system-ui,sans-serif}
+  #disconnect-screen pre {margin:8px 0;padding:8px;background:var(--soft);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+  #disconnect-screen pre code {font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);background:transparent;padding:0}
+  #disconnect-screen pre b,#disconnect-screen pre i {color:var(--muted);font-weight:500}
+  #disconnect-screen pre.add {background:var(--addition)}
+  #disconnect-screen article p {font-size:13px}
+  #disconnect-screen .caption {margin:8px 0 0}
+  #disconnect-screen dl {margin-top:9px}
+  #disconnect-screen dl div {display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+  #disconnect-screen dd {font-variant-numeric:tabular-nums;font-weight:650}
+  #disconnect-screen:has(input[value="0"]:checked) .s0,
+  #disconnect-screen:has(input[value="1"]:checked) .s1,
+  #disconnect-screen:has(input[value="2"]:checked) .s2,
+  #disconnect-screen:has(input[value="3"]:checked) .s3,
+  #disconnect-screen:has(input[value="4"]:checked) .s4,
+  #disconnect-screen:has(input[value="5"]:checked) .s5 {display:block}
+  @container (max-width:535px) {
+    #disconnect-screen .panes {grid-template-columns:1fr}
+    #disconnect-screen .briefing {padding-inline-end:10px}
+  }
+  @media (pointer:coarse) {#disconnect-screen .transport :is(label,button){min-height:44px}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById("disconnect-screen");
+  const radios = [...root.querySelectorAll('input[name="disconnect-stage"]')];
+  const play = root.querySelector("[data-play]");
+  const status = root.querySelector("[data-status]");
+  let timer;
+  let paused = false;
+  const index = () => radios.findIndex(radio => radio.checked);
+  function choose(n) {
+    if (!Number.isInteger(n) || n < 0 || n >= radios.length) return;
+    radios[n].checked = true;
+    status.textContent = "Stage " + (n + 1) + " of " + radios.length + ". " + radios[n].parentElement.textContent.trim();
+  }
+  function save() {
+    const modelContent = {task:"HTTP disconnects", repeat:1, stage:radios[index()].parentElement.textContent.trim()};
+    window.openai?.setWidgetState?.({modelContent, privateContent:{stage:index()}})?.catch(() => {});
+  }
+  function stop(allowResume) {
+    clearInterval(timer);
+    timer = undefined;
+    paused = allowResume;
+    play.textContent = paused ? "▶ Resume" : "▶ Play highlights";
+  }
+  play.hidden = false;
+  radios.forEach(radio => radio.addEventListener("change", () => {stop(false); choose(index()); save()}));
+  play.addEventListener("click", () => {
+    if (timer !== undefined) {stop(true); save(); return}
+    if (!paused) choose(0);
+    paused = false;
+    play.textContent = "Ⅱ Pause";
+    save();
+    timer = setInterval(() => {
+      choose(index() + 1);
+      if (index() === radios.length - 1) {stop(false); save()}
+    }, 3300);
+  });
+  document.addEventListener("visibilitychange", () => {if (document.hidden && timer !== undefined) stop(true)});
+  function restore(state) {
+    const stage = state?.privateContent?.stage;
+    if (Number.isInteger(stage) && stage !== index()) {stop(false); choose(stage)}
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals", e => restore(e.detail?.globals?.widgetState));
+})();
+</script>

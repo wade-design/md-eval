@@ -1,0 +1,46 @@
+name: Offline verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONNOUSERSITE: "1"
+      OPENAI_API_KEY: ""
+      CODEX_HOME: "/tmp/md-eval-starlette-no-codex-home"
+      MDSEVAL_CODEX_HOME: "/tmp/md-eval-starlette-no-codex-home"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run focused offline tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Check fixed Product A CLI without launching
+        run: python3 -m tooling.starlette_product_a --help
+      - name: Check one-command Product A UX without launching
+        run: python3 run_product_a.py --help
+      - name: Verify the generated Product A results dashboard
+        run: |
+          python3 -m tooling.starlette_product_a_results
+          git diff --exit-code -- RESULTS.md
+      - name: Verify all task fixtures individually
+        run: python3 -m tooling.starlette_demo verify-tasks
+      - name: Verify preserved experiment
+        run: python3 -m tooling.starlette_demo verify
+      - name: Reproduce canonical report
+        run: |
+          python3 -m tooling.starlette_demo report --report-path "$RUNNER_TEMP/reproduced-report.md"
+          cmp reports/STARLETTE_EIGHTEEN_TWO_REPEAT_V2_REPORT.md "$RUNNER_TEMP/reproduced-report.md"
+          test "$(sha256sum "$RUNNER_TEMP/reproduced-report.md" | cut -d ' ' -f 1)" = "369d88a2bf44b1edd469e5d8fcbbe3a3a7ae3d179863fb8584d5db1942213e25"

@@ -1,0 +1,69 @@
+{
+  "schema": "product-a-public-runtime-v2",
+  "status": "source-only",
+  "platform": "linux/amd64",
+  "repository": "ghcr.io/wade-design/md-eval-runtime",
+  "codex": {
+    "package": "@openai/codex@0.153.4-linux-x64",
+    "tarball_url": "https://registry.npmjs.org/@openai/codex/-/codex-0.153.4-linux-x64.tgz",
+    "tarball_sha256": "54818cb9fce3360cc6e44cfc5a96952cd5c1243efb43cbe488e11dda84663e08",
+    "binary_sha256": "56ef98ab4032d317ab26e9b5e5a175650717351edb16ed9cde0cb6d1734d62da"
+  },
+  "python": {
+    "version": "3.11.5",
+    "source_image": "docker.io/library/python@sha256:edaf703dce209d774af3ff768fc92b1e3b60261e7602126276f9ceb0e3a96874",
+    "source_config_id": "sha256:69c35b67c5979b527ea7f3551c790c808f1e440b3221a447a387f45cdf1b8080",
+    "executable_sha256": "8219d0acbf6e1b78e322a221c438244034afc7d8c9d08b68019ba320de50afbb",
+    "tree_sha256": "dbe0db9a7919f09fb5c2706f84e4760b23fbcc028384588f3ded2c63faa55b92"
+  },
+  "debian": {
+    "snapshot": "20260824T000000Z",
+    "packages": [
+      "ca-certificates=20230311",
+      "git=1:2.39.5-0+deb12u3",
+      "tinyproxy=1.11.1-2.1+deb12u1"
+    ]
+  },
+  "profiles": {
+    "standard": {
+      "source_task": "full-starlette-websocket-denial",
+      "image_lock_sha256": "24052fd1f6931e31f3853079b9b391c2bf104d2ed6ec06dac2fd252fea3e34cb",
+      "recorded_digest": "sha256:a8b42f456f080f2bf6549de32ed987b3ab6de99805bdc9ddeff6c96281b57c32",
+      "config_id": "sha256:6bbb9edfa1c408bc75c5c5e93dd71547fdfbaef8d565db52736638fd458b1ee0",
+      "tasks": [
+        "full-starlette-websocket-denial",
+        "confirm-starlette-cors-origin",
+        "confirm-starlette-state-mapping",
+        "confirm-starlette-cors-private-network",
+        "confirm-starlette-exception-context",
+        "confirm-starlette-uploadfile-rollover",
+        "confirm-starlette-background-exception",
+        "confirm-starlette-http-disconnect",
+        "confirm-starlette-range-crlf",
+        "confirm-starlette-gzip-vary"
+      ]
+    },
+    "session": {
+      "source_task": "confirm-starlette-session-tracking",
+      "image_lock_sha256": "c43532687a7bf69ec02b8008e7322209dd64c6d06778e26561097bdb3ef2dddf",
+      "recorded_digest": "sha256:6c5a7c497fa5ef523e35f363ddf1b9ee7557751fee1ec12740721e26c9a33f76",
+      "config_id": "sha256:dc3e511f9e0a6debb3ab137bd84943837179c0bd6e3824f9a7ed352726a5bebb",
+      "tasks": ["confirm-starlette-session-tracking"]
+    },
+    "modern": {
+      "source_task": "confirm-starlette-malformed-host",
+      "image_lock_sha256": "adf210e6cd3cacc2ea6696fa1669ac33e6354f8240da1aecf70ee581d0b87c41",
+      "recorded_digest": "sha256:1592c7f0a634a759c37216f0ab40a9c4dd7077aa1ffa0781446fd42182c90e41",
+      "config_id": "sha256:fa66ee769ca116398db3ce8724f41f57a15aa68223d8b0f2a62899f9d923d156",
+      "tasks": [
+        "confirm-starlette-malformed-host",
+        "confirm-starlette-ws-disconnected",
+        "confirm-starlette-debug-extension",
+        "confirm-starlette-suffix-range",
+        "confirm-starlette-form-context-cleanup",
+        "confirm-starlette-staticfiles-weak-etag",
+        "confirm-starlette-root-path-boundary"
+      ]
+    }
+  }
+}
